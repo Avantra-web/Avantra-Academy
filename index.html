@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>AVANTRA · Verificación de Certificados</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#0B3C6D; --verde:#00A878; --gris:#4B5563; --gris-claro:#9AA3AE; --blanco:#FFFFFF; --fondo:#EEF2F6;
+    --rojo:#C0392B;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Manrope',sans-serif;background:var(--fondo);color:var(--gris);min-height:100vh;
+    display:flex;align-items:flex-start;justify-content:center;padding:48px 20px;}
+  .card{background:var(--blanco);max-width:560px;width:100%;border-radius:16px;
+    box-shadow:0 1px 3px rgba(11,60,109,.08),0 20px 50px rgba(11,60,109,.10);overflow:hidden;}
+  .top{background:var(--blanco);border-bottom:3px solid var(--azul);padding:22px 32px;display:flex;align-items:center;gap:12px;}
+  .top img{height:38px;width:auto;display:block;}
+  .top .wordmark{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:var(--azul);font-size:19px;letter-spacing:.02em;}
+  .top .wordmark span{color:var(--verde);}
+  .content{padding:32px;}
+  h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;color:var(--azul);margin:0 0 6px;}
+  p.sub{font-size:13px;color:var(--gris-claro);margin:0 0 22px;line-height:1.5;}
+  .searchbar{display:flex;gap:8px;margin-bottom:24px;}
+  input{flex:1;padding:11px 12px;border:1px solid #DCE3EA;border-radius:8px;font-size:14px;font-family:'Manrope',sans-serif;}
+  button{background:var(--verde);color:#fff;border:none;padding:11px 18px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+  button:disabled{opacity:.6;cursor:default;}
+  .state{font-size:13.5px;color:var(--gris-claro);}
+  .result{border-radius:12px;padding:20px 22px;margin-top:4px;}
+  .result.valid{background:#EAFBF4;border:1px solid #BFEBDA;}
+  .result.invalid{background:#FBEEEC;border:1px solid #F0C9C2;}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;
+    padding:5px 12px;border-radius:20px;margin-bottom:14px;}
+  .badge.valid{background:var(--verde);color:#fff;}
+  .badge.invalid{background:var(--rojo);color:#fff;}
+  .row{display:flex;justify-content:space-between;font-size:13.5px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.05);}
+  .row:last-child{border-bottom:none;}
+  .row .k{color:var(--gris-claro);}
+  .row .v{color:var(--gris);font-weight:600;text-align:right;max-width:60%;}
+  .foot{margin-top:20px;font-size:11px;color:var(--gris-claro);text-align:center;line-height:1.6;}
+  .foot b{color:var(--gris);}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="top">
+    <img src="data:image/png;base64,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" alt="AVANTRA">
+    <div class="wordmark">AVANTRA<span>.</span></div>
+  </div>
+
+  <div class="content">
+    <h1>Verificación de certificados</h1>
+    <p class="sub">Ingresa el código impreso en el certificado (o escanea el QR, que ya trae el código incluido en el enlace) para confirmar su autenticidad.</p>
+
+    <div class="searchbar">
+      <input id="codeInput" placeholder="Ej: AVT-HLT-2026-000013">
+      <button id="btnVerify" onclick="verify()">Verificar</button>
+    </div>
+
+    <div id="output"><p class="state">Esperando código…</p></div>
+
+    <div class="foot">
+      Este resultado se consulta en tiempo real contra el <b>Registro Maestro de Certificados AVANTRA</b>.<br>
+      Si un certificado no aparece como válido, contáctanos en <b>certificados@somosavantra.com</b>.
+    </div>
+  </div>
+</div>
+
+<script>
+// ID del Google Sheet "Registro_Maestro_Certificados".
+// El sheet debe estar compartido como "Cualquier persona con el enlace: Lector"
+// para que esta página pueda leerlo públicamente.
+const SHEET_ID = "1MEgHV9O9VPFSmkCQrFUSyvHbgJx-hGZ8AZn4o-aS77c";
+const CSV_URL_PRIMARY = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+const CSV_URL_FALLBACK = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
+
+function parseCSV(text){
+  // Parser CSV simple que respeta comas dentro de comillas.
+  const rows = [];
+  let row = [], val = '', inQuotes = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(inQuotes){
+      if(c === '"'){
+        if(text[i+1] === '"'){ val+='"'; i++; } else { inQuotes=false; }
+      } else val += c;
+    } else {
+      if(c === '"') inQuotes = true;
+      else if(c === ','){ row.push(val); val=''; }
+      else if(c === '\n' || c === '\r'){
+        if(val!=='' || row.length){ row.push(val); rows.push(row); row=[]; val=''; }
+        if(c === '\r' && text[i+1] === '\n') i++;
+      } else val += c;
+    }
+  }
+  if(val!=='' || row.length){ row.push(val); rows.push(row); }
+  return rows;
+}
+
+async function verify(){
+  const codeRaw = document.getElementById('codeInput').value.trim();
+  const out = document.getElementById('output');
+  const btn = document.getElementById('btnVerify');
+  if(!codeRaw){ out.innerHTML = '<p class="state">Ingresa un código para verificar.</p>'; return; }
+
+  btn.disabled = true; btn.textContent = 'Verificando…';
+  out.innerHTML = '<p class="state">Consultando el registro…</p>';
+
+  try{
+    let res = await fetch(CSV_URL_PRIMARY);
+    if(!res.ok) res = await fetch(CSV_URL_FALLBACK);
+    if(!res.ok) throw new Error('No se pudo consultar el registro');
+    const text = await res.text();
+    const rows = parseCSV(text);
+    const header = rows[0].map(h => h.trim().toLowerCase());
+    const idxCode = header.findIndex(h => h.includes('código') || h.includes('codigo'));
+    const idxName = header.findIndex(h => h.includes('nombre'));
+    const idxProgram = header.findIndex(h => h.includes('programa'));
+    const idxUnit = header.findIndex(h => h.includes('unidad'));
+    const idxType = header.findIndex(h => h.includes('tipo'));
+    const idxDate = header.findIndex(h => h.includes('fecha'));
+    const idxStatus = header.findIndex(h => h.includes('estado'));
+
+    const match = rows.slice(1).find(r => (r[idxCode]||'').trim().toUpperCase() === codeRaw.toUpperCase());
+
+    if(match && (match[idxStatus]||'').trim().toLowerCase() === 'válido'.toLowerCase()){
+      out.innerHTML = `
+        <div class="result valid">
+          <div class="badge valid">✓ Certificado válido</div>
+          <div class="row"><span class="k">Nombre</span><span class="v">${match[idxName]||'—'}</span></div>
+          <div class="row"><span class="k">Programa</span><span class="v">${match[idxProgram]||'—'}</span></div>
+          <div class="row"><span class="k">Unidad</span><span class="v">${match[idxUnit]||'—'}</span></div>
+          <div class="row"><span class="k">Tipo</span><span class="v">${match[idxType]||'—'}</span></div>
+          <div class="row"><span class="k">Fecha de emisión</span><span class="v">${match[idxDate]||'—'}</span></div>
+          <div class="row"><span class="k">Código</span><span class="v">${codeRaw.toUpperCase()}</span></div>
+        </div>`;
+    } else if(match){
+      out.innerHTML = `
+        <div class="result invalid">
+          <div class="badge invalid">⚠ Certificado anulado o no vigente</div>
+          <div class="row"><span class="k">Código</span><span class="v">${codeRaw.toUpperCase()}</span></div>
+          <div class="row"><span class="k">Estado registrado</span><span class="v">${match[idxStatus]||'—'}</span></div>
+        </div>`;
+    } else {
+      out.innerHTML = `
+        <div class="result invalid">
+          <div class="badge invalid">✕ Código no encontrado</div>
+          <div class="row"><span class="k">Código consultado</span><span class="v">${codeRaw.toUpperCase()}</span></div>
+        </div>`;
+    }
+  } catch(err){
+    out.innerHTML = '<p class="state">No se pudo consultar el registro en este momento. Verifica que el Google Sheet esté compartido como "Cualquiera con el enlace" o inténtalo más tarde.</p>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Verificar';
+  }
+}
+
+// Si la página se abre como .../verificacion.html?codigo=AVT-XXX (lo que hará el QR),
+// se autocompleta y verifica de inmediato.
+const params = new URLSearchParams(window.location.search);
+const preCode = params.get('codigo') || params.get('code');
+if(preCode){
+  document.getElementById('codeInput').value = preCode;
+  verify();
+}
+</script>
+
+</body>
+</html>
