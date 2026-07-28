@@ -108,9 +108,13 @@ async function verify(){
   btn.disabled = true; btn.textContent = 'Verificando…';
   out.innerHTML = '<p class="state">Consultando el registro…</p>';
 
-  try{
-    let res = await fetch(CSV_URL_PRIMARY);
-    if(!res.ok) res = await fetch(CSV_URL_FALLBACK);
+let res;
+    try {
+      res = await fetch(CSV_URL_PRIMARY);
+      if(!res.ok) throw new Error('primary failed');
+    } catch(e) {
+      res = await fetch(CSV_URL_FALLBACK);
+    }
     if(!res.ok) throw new Error('No se pudo consultar el registro');
     const text = await res.text();
     const rows = parseCSV(text);
